@@ -1,6 +1,6 @@
 # ghost-cloudflare-cache-purge
 
-[![Deploy](https://github.com/ltoinel/ghost-cloudflare-cache-purge/actions/workflows/deploy.yml/badge.svg)](https://github.com/ltoinel/ghost-cloudflare-cache-purge/actions/workflows/deploy.yml)
+[![CI](https://github.com/ltoinel/ghost-cloudflare-cache-purge/actions/workflows/ci.yml/badge.svg)](https://github.com/ltoinel/ghost-cloudflare-cache-purge/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/github/package-json/v/ltoinel/ghost-cloudflare-cache-purge?label=version)](package.json)
 [![License: MIT](https://img.shields.io/github/license/ltoinel/ghost-cloudflare-cache-purge)](LICENSE)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
@@ -190,9 +190,7 @@ npm run lint         # ESLint
 npm run format       # Prettier
 ```
 
-The pre-commit hook (Husky + lint-staged) runs ESLint and Prettier on the staged files, then the tests. The GitHub Actions workflow runs the lint and the tests before deploying.
-
-For the automatic deployment, the GitHub secret `CF_API_TOKEN` is a token with the `Edit Cloudflare Workers` permission (not the cache purge token), and `CF_ACCOUNT_ID` is your Cloudflare account ID.
+The pre-commit hook (Husky + lint-staged) runs ESLint and Prettier on the staged files, then the tests. The GitHub Actions workflow runs the lint and the tests on every push to `main` and on pull requests. The worker is deployed manually with `npm run deploy`.
 
 ## 🔗 References
 
