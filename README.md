@@ -1,4 +1,14 @@
-# ghost-cloudflare-cache-purge
+<p align="center">
+  <img src="doc/logo.svg" alt="Ghost Cloudflare Cache Purge logo" width="128" height="128">
+</p>
+
+<h1 align="center">ghost-cloudflare-cache-purge</h1>
+
+<p align="center">
+  <strong>Purge the Cloudflare cache of your Ghost blogs as soon as you publish.</strong>
+</p>
+
+<div align="center">
 
 [![CI](https://github.com/ltoinel/ghost-cloudflare-cache-purge/actions/workflows/ci.yml/badge.svg)](https://github.com/ltoinel/ghost-cloudflare-cache-purge/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/github/package-json/v/ltoinel/ghost-cloudflare-cache-purge?label=version)](package.json)
@@ -8,6 +18,8 @@
 [![Tests: node:test](https://img.shields.io/badge/tests-node%3Atest-339933?logo=nodedotjs&logoColor=white)](test/)
 [![Linted with ESLint](https://img.shields.io/badge/lint-ESLint-4B32C3?logo=eslint&logoColor=white)](eslint.config.js)
 [![Code style: Prettier](https://img.shields.io/badge/code_style-Prettier-F7B93E?logo=prettier&logoColor=black)](.prettierrc)
+
+</div>
 
 A simple Cloudflare Worker to purge cached pages when a post or a page is published, updated, unpublished or deleted from the Ghost CMS administration pages.
 

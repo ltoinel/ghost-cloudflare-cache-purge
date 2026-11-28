@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">Ghost Cloudflare Cache Purge</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A303C"/>
+      <stop offset="1" stop-color="#15171A"/>
+    </linearGradient>
+    <linearGradient id="cloud" gradientUnits="userSpaceOnUse" x1="0" y1="63" x2="0" y2="109">
+      <stop offset="0" stop-color="#FAAE40"/>
+      <stop offset="1" stop-color="#F38020"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Tile -->
+  <rect width="128" height="128" rx="28" fill="url(#tile)"/>
+
+  <!-- Cloud (the cache) -->
+  <g fill="url(#cloud)">
+    <circle cx="42" cy="92" r="15"/>
+    <circle cx="64" cy="84" r="21"/>
+    <circle cx="87" cy="91" r="15"/>
+    <path d="M27 91H102V100.5a8.5 8.5 0 0 1-8.5 8.5H35.5a8.5 8.5 0 0 1-8.5-8.5z"/>
+  </g>
+
+  <!-- Ghost flying out of the cache -->
+  <path d="M48 54V34a16 16 0 0 1 32 0v20l-5.33-5.5-5.33 5.5-5.34-5.5-5.33 5.5-5.33-5.5z" fill="#FFFFFF"/>
+  <circle cx="58" cy="35" r="3" fill="#15171A"/>
+  <circle cx="70" cy="35" r="3" fill="#15171A"/>
+
+  <!-- Purge sparkles -->
+  <g fill="#FFD27A">
+    <path d="M24 22l1.8 4.2L30 28l-4.2 1.8L24 34l-1.8-4.2L18 28l4.2-1.8z"/>
+    <path d="M103 18l1.5 3.5L108 23l-3.5 1.5L103 28l-1.5-3.5L98 23l3.5-1.5z"/>
+    <path d="M106 50l1.2 2.8L110 54l-2.8 1.2L106 58l-1.2-2.8L102 54l2.8-1.2z"/>
+  </g>
+</svg>
