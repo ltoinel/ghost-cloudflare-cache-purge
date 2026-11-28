@@ -156,7 +156,7 @@ What is purged:
 
 - **Post published or updated**: the homepage, the post (and its former URL if the slug has changed), the sitemaps, the RSS feed, and the tag and author archives with their RSS feeds.
 - **Page published or updated**: the page (and its former URL if the slug has changed), `sitemap.xml` and `sitemap-pages.xml`.
-- **Post or page unpublished or deleted**: the whole zone, because Ghost no longer sends the public URL of the content.
+- **Post or page unpublished or deleted**: the whole zone, because Ghost no longer sends the public URL of the content. Deleting a draft or a scheduled post or page purges nothing, since it was never cached.
 
 If Ghost is installed in a subdirectory (e.g. `https://example.com/blog/`), add the `root` parameter to the webhook URLs: `.../CLOUDFLARE_ZONE_ID/postUpdated?root=/blog`.
 

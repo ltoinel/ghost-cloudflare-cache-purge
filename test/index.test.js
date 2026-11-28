@@ -247,6 +247,40 @@ test('splits large purges into batches of 30 files', async () => {
   assert.equal(new Set(purgedFiles()).size, 89)
 })
 
+test('ignores the deletion of drafts and scheduled content', async () => {
+  for (const type of ['post', 'page']) {
+    for (const status of ['draft', 'scheduled']) {
+      const response = await send(
+        { [type]: { current: {}, previous: { status } } },
+        { path: `/${ZONE}/${type}Deleted` },
+      )
+      assert.equal(response.status, 200, `${type} ${status}`)
+    }
+  }
+  assert.equal(calls.length, 0)
+})
+
+test('purges everything when the status of deleted content is unknown', async () => {
+  const response = await send(
+    { post: { current: {}, previous: {} } },
+    { path: `/${ZONE}/postDeleted` },
+  )
+  assert.equal(response.status, 200)
+  assert.deepEqual(
+    calls.map((call) => call.body),
+    [{ purge_everything: true }],
+  )
+})
+
+test('rejects invalid JSON for zone-wide purges', async () => {
+  const response = await send(null, {
+    path: `/${ZONE}/postDeleted`,
+    body: '{oops',
+  })
+  assert.equal(response.status, 400)
+  assert.equal(calls.length, 0)
+})
+
 test('purges everything when a post is unpublished or deleted', async () => {
   for (const action of ['postUnpublished', 'postDeleted']) {
     calls = []

@@ -13,6 +13,7 @@ import {
   getTaxonomyUrl,
   getUrlsToPurge,
   purgeCache,
+  wasPublished,
 } from '../src/index.js'
 
 const ORIGIN = 'https://example.com'
@@ -308,6 +309,37 @@ describe('getUrlsToPurge', () => {
       `${ORIGIN}/blog/sitemap.xml`,
       `${ORIGIN}/blog/sitemap-pages.xml`,
     ])
+  })
+})
+
+describe('wasPublished', () => {
+  test('returns true for published content', () => {
+    assert.equal(wasPublished({ previous: { status: 'published' } }), true)
+  })
+
+  test('returns false for content that was never public', () => {
+    for (const status of ['draft', 'scheduled', 'sent']) {
+      assert.equal(wasPublished({ previous: { status } }), false, status)
+    }
+  })
+
+  test('returns true when the status is unknown, to purge anyway', () => {
+    for (const resource of [
+      undefined,
+      {},
+      { previous: {} },
+      { previous: null },
+    ]) {
+      assert.equal(wasPublished(resource), true)
+    }
+  })
+})
+
+describe('ACTIONS deletion filter', () => {
+  test('only deleted actions are skipped for unpublished content', () => {
+    for (const [name, { onlyIfPublished }] of Object.entries(ACTIONS)) {
+      assert.equal(Boolean(onlyIfPublished), name.endsWith('Deleted'), name)
+    }
   })
 })
 

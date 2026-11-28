@@ -25,15 +25,17 @@ const ERROR_INTERNAL = 'Internal error.'
 // - "urls": purge the URLs related to the resource
 // - "everything": purge the whole zone, because once a resource is
 //   unpublished or deleted Ghost no longer sends its public URL.
+// "deleted" actions are also triggered for drafts, which were never cached:
+// they are ignored when the resource was not published.
 export const ACTIONS = {
   postPublished: { type: 'post', mode: 'urls' },
   postUpdated: { type: 'post', mode: 'urls' },
   postUnpublished: { type: 'post', mode: 'everything' },
-  postDeleted: { type: 'post', mode: 'everything' },
+  postDeleted: { type: 'post', mode: 'everything', onlyIfPublished: true },
   pagePublished: { type: 'page', mode: 'urls' },
   pageUpdated: { type: 'page', mode: 'urls' },
   pageUnpublished: { type: 'page', mode: 'everything' },
-  pageDeleted: { type: 'page', mode: 'everything' },
+  pageDeleted: { type: 'page', mode: 'everything', onlyIfPublished: true },
 }
 const VALID_ACTIONS = Object.keys(ACTIONS)
 
@@ -286,6 +288,20 @@ export function getUrlsToPurge(type, resource, basePath = '') {
 }
 
 /**
+ * Tell whether a deleted resource was published, i.e. possibly cached.
+ *
+ * Ghost sends the deleted resource in "previous". When its status is unknown,
+ * the resource is considered published so that the cache is purged anyway.
+ *
+ * @param {Object} resource The "post" or "page" object of the webhook payload
+ * @returns {boolean} False only if the resource is known not to be published
+ */
+export function wasPublished(resource) {
+  const status = resource?.previous?.status
+  return typeof status !== 'string' || status === 'published'
+}
+
+/**
  * Send a purge request to the Cloudflare API.
  *
  * @param {Object} payload The purge payload ({ files } or { purge_everything })
@@ -371,23 +387,33 @@ async function handleRequest(request, env) {
     return new Response(ERROR_INVALID_SIGNATURE, { status: HTTP_UNAUTHORIZED })
   }
 
+  // Parse the webhook body
+  let body
+  try {
+    body = JSON.parse(rawBody)
+  } catch (error) {
+    console.error('Failed to parse webhook body:', error.message)
+    return new Response(ERROR_INVALID_WEBHOOK, { status: HTTP_BAD_REQUEST })
+  }
+
   // Build the purge payloads
-  const { type, mode } = ACTIONS[action]
+  const { type, mode, onlyIfPublished } = ACTIONS[action]
+  const resource = body?.[type]
+
+  if (onlyIfPublished && !wasPublished(resource)) {
+    console.log(
+      `🧹 Nothing to purge: Zone: ${zoneID} - ${action} on a ${resource.previous.status} ${type}`,
+    )
+    return new Response('OK', { status: HTTP_OK })
+  }
+
   let payloads
   let description
   if (mode === 'everything') {
     payloads = [{ purge_everything: true }]
     description = 'everything'
   } else {
-    let body
-    try {
-      body = JSON.parse(rawBody)
-    } catch (error) {
-      console.error('Failed to parse webhook body:', error.message)
-      return new Response(ERROR_INVALID_WEBHOOK, { status: HTTP_BAD_REQUEST })
-    }
-
-    const urls = getUrlsToPurge(type, body?.[type], basePath)
+    const urls = getUrlsToPurge(type, resource, basePath)
     if (!urls) {
       console.error(`Invalid webhook payload: invalid ${type}.current.url`)
       return new Response(ERROR_INVALID_WEBHOOK, { status: HTTP_BAD_REQUEST })
